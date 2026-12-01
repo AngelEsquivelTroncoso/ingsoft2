@@ -1,0 +1,2 @@
+# Solo se incluyen desde index.php, nunca por HTTP.
+Require all denied

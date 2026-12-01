@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Acceso al sistema CAREXP: clientes, vendedores y administradores."
+    />
+    <title>CAREXP - Iniciar sesión</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="auth-page">
+    <main class="auth">
+      <a class="auth__brand" href="index.html" aria-label="CAREXP, volver al inicio">
+        <i class="fa-solid fa-car-side" aria-hidden="true"></i>
+        <span>CAREXP</span>
+      </a>
+
+      <section class="auth__card" aria-labelledby="authTitle">
+        <header class="auth__header">
+          <h1 class="auth__title" id="authTitle">Iniciar sesión</h1>
+          <p class="auth__subtitle">
+            Accedé según tu rol: cliente, vendedor o administrador.
+          </p>
+        </header>
+
+        <form class="form auth__form" id="loginForm" novalidate>
+          <div class="form__field">
+            <label class="form__label" for="correo">Correo electrónico</label>
+            <input
+              class="form__input"
+              type="email"
+              id="correo"
+              name="correo"
+              placeholder="usuario@carexp.mx"
+              autocomplete="username"
+              aria-describedby="correoError"
+              autofocus
+            />
+            <span class="form__error" id="correoError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="password">Contraseña</label>
+            <input
+              class="form__input"
+              type="password"
+              id="password"
+              name="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              aria-describedby="passwordError"
+            />
+            <span class="form__error" id="passwordError"></span>
+          </div>
+
+          <div
+            class="feedback"
+            id="authStatus"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <button
+            type="submit"
+            class="cta-btn auth__submit"
+            id="submitBtn"
+            aria-label="Iniciar sesión en CAREXP"
+          >
+            Entrar
+            <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <div class="auth__links">
+          <a class="link-btn" href="registro.html">Crear cuenta</a>
+          <span class="auth__links-sep" aria-hidden="true">·</span>
+          <a class="link-btn" href="index.html">Continuar como visitante</a>
+          <span class="auth__links-sep" aria-hidden="true">·</span>
+          <button type="button" class="link-btn" id="prefillVendedor">
+            Probar cuenta de vendedor
+          </button>
+        </div>
+      </section>
+
+      <details class="auth__demo">
+        <summary>Cuentas de demostración</summary>
+        <ul class="auth__demo-list">
+          <li>
+            <span class="badge badge--role">cliente</span>
+            <code>cliente@carexp.mx</code> / <code>Carexp2026</code>
+          </li>
+          <li>
+            <span class="badge badge--role">vendedor</span>
+            <code>vendedor@carexp.mx</code> / <code>Vende2026</code>
+          </li>
+          <li>
+            <span class="badge badge--role">admin</span>
+            <code>admin@carexp.mx</code> / <code>Admin2026</code>
+          </li>
+        </ul>
+        <p class="auth__demo-note">
+          Datos de un prototipo académico: el "servidor" es simulado en el
+          navegador y las contraseñas se comparan por hash SHA-256, nunca en
+          texto plano.
+        </p>
+      </details>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script>
+      "use strict";
+
+      const { $, mostrarEstado, ocultarEstado, conEstado } = UI;
+      const CAMPOS = ["correo", "password"];
+
+      function marcarInvalido(campo, mensaje) {
+        $(campo).classList.add("form__input--invalid");
+        $(campo).setAttribute("aria-invalid", "true");
+        $(`${campo}Error`).textContent = mensaje || "";
+      }
+
+      function limpiarErrores() {
+        CAMPOS.forEach((campo) => {
+          $(campo).classList.remove("form__input--invalid");
+          $(campo).removeAttribute("aria-invalid");
+          $(`${campo}Error`).textContent = "";
+        });
+        ocultarEstado($("authStatus"));
+      }
+
+      /* ---------- Destino posterior al login ---------- */
+      const parametros = new URLSearchParams(window.location.search);
+      const motivo = parametros.get("motivo");
+      const redirect = Auth.destinoSeguro(
+        parametros.get("redirect"),
+        "",
+      );
+
+      if (!Auth.hayAlmacen) {
+        mostrarEstado(
+          $("authStatus"),
+          "error",
+          "Tu navegador bloquea sessionStorage: la sesión no sobrevivirá al cambiar de página. Abrí el sitio con un servidor local (python3 -m http.server).",
+        );
+      } else if (motivo === "permiso") {
+        mostrarEstado(
+          $("authStatus"),
+          "error",
+          "Tu rol no tiene acceso a esa sección. Podés entrar con otra cuenta.",
+        );
+      } else if (motivo === "sesion") {
+        mostrarEstado(
+          $("authStatus"),
+          "loading",
+          "Necesitás iniciar sesión para continuar.",
+        );
+      }
+
+      /* ---------- Ya hay sesión: no tiene sentido mostrar el formulario ---------- */
+      const sesionActiva = Auth.sesion();
+      if (sesionActiva) {
+        window.location.replace(
+          redirect || Auth.destinoPorRol(sesionActiva.usuario.rol),
+        );
+      }
+
+      /* ---------- Enviar ---------- */
+      $("loginForm").addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        limpiarErrores();
+
+        const correo = $("correo").value.trim();
+        const password = $("password").value;
+
+        if (!correo || !password) {
+          if (!correo) marcarInvalido("correo", "Ingresá tu correo.");
+          if (!password) marcarInvalido("password", "Ingresá tu contraseña.");
+          mostrarEstado(
+            $("authStatus"),
+            "error",
+            "Completá correo y contraseña para entrar.",
+          );
+          (!$("correo").value.trim() ? $("correo") : $("password")).focus();
+          return;
+        }
+
+        conEstado(
+          $("submitBtn"),
+          "Verificando…",
+          async () => {
+            try {
+              const usuario = await Auth.iniciar(correo, password);
+              console.info("[CAREXP] Sesión iniciada:", usuario);
+              mostrarEstado(
+                $("authStatus"),
+                "success",
+                `Bienvenido, ${usuario.nombre}. Redirigiendo…`,
+              );
+              window.location.replace(
+                redirect || Auth.destinoPorRol(usuario.rol),
+              );
+            } catch (error) {
+              if (error.status === 401) {
+                marcarInvalido("correo");
+                marcarInvalido("password");
+                $("password").value = "";
+                $("password").focus();
+              }
+              throw error;
+            }
+          },
+          $("authStatus"),
+        );
+      });
+
+      /* ---------- Atajo de demostración ---------- */
+      $("prefillVendedor").addEventListener("click", () => {
+        $("correo").value = "vendedor@carexp.mx";
+        $("password").value = "Vende2026";
+        limpiarErrores();
+        $("submitBtn").focus();
+      });
+    </script>
+  </body>
+</html>

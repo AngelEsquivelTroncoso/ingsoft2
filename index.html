@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAREXP - Donde todos merecen un carro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <!-- Hoja de estilos del proyecto (BEM + tokens de diseño): style.css -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- =====================================================
+         ENCABEZADO Y NAVEGACIÓN
+         ===================================================== -->
+    <header>
+      <nav class="navbar" aria-label="Navegación principal">
+        <a class="navbar__logo" href="index.html" aria-label="CAREXP, ir al inicio">
+          <i class="fa-solid fa-car-side" aria-hidden="true"></i>
+          <span>CAREXP</span>
+        </a>
+
+        <form
+          class="navbar__search"
+          id="searchForm"
+          role="search"
+          aria-label="Buscar vehículos en el inventario"
+        >
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input
+            type="search"
+            id="searchInput"
+            name="q"
+            placeholder="Buscar sedán, familiar..."
+            aria-label="Buscar vehículos por tipo, marca o modelo"
+            autocomplete="off"
+          />
+        </form>
+
+        <div class="navbar__actions">
+          <a class="navbar__link" href="vendedor.html" id="panelLink" hidden>
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+            <span>Panel</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Ver notificaciones"
+          >
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+            <span class="icon-btn__dot" aria-hidden="true"></span>
+          </button>
+
+          <!-- Se completa desde JS según la sesión activa -->
+          <div class="navbar__session" id="navbarSession"></div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- =====================================================
+         CONTENIDO PRINCIPAL
+         ===================================================== -->
+    <main class="page" id="main" data-vehiculo-id="">
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__ring" aria-hidden="true"></div>
+
+        <p class="hero__eyebrow" id="heroEyebrow">Inventario CAREXP</p>
+        <h1 class="hero__title" id="heroTitle">Donde todos merecen un carro</h1>
+
+        <img class="hero__car" id="heroCar" alt="" />
+      </section>
+
+      <!-- ESTADÍSTICAS DEL VEHÍCULO -->
+      <section class="stats-bar" aria-label="Datos clave del vehículo">
+        <article class="stat">
+          <i class="fa-solid fa-dollar-sign stat__icon" aria-hidden="true"></i>
+          <div class="stat__text">
+            <span class="stat__value" id="statPrecio">$125,000</span>
+            <span class="stat__label">Precio MXN</span>
+          </div>
+        </article>
+
+        <article class="stat">
+          <i class="fa-regular fa-calendar stat__icon" aria-hidden="true"></i>
+          <div class="stat__text">
+            <span class="stat__value" id="statAnio">2017</span>
+            <span class="stat__label">Año</span>
+          </div>
+        </article>
+
+        <article class="stat">
+          <i class="fa-solid fa-gauge-high stat__icon" aria-hidden="true"></i>
+          <div class="stat__text">
+            <span class="stat__value" id="statKm">85,000</span>
+            <span class="stat__label">Kilómetros</span>
+          </div>
+        </article>
+
+        <article class="stat">
+          <i class="fa-solid fa-gears stat__icon" aria-hidden="true"></i>
+          <div class="stat__text">
+            <span class="stat__value" id="statCaja">Auto</span>
+            <span class="stat__label" id="statCilindros">4 Cilindros</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- ESPECIFICACIONES Y ACCIONES -->
+      <section
+        class="details-grid"
+        aria-label="Detalles y acciones del vehículo"
+      >
+        <!-- Columna 1: Especificaciones del vehículo -->
+        <div class="spec-column">
+          <article class="spec-block" aria-labelledby="specMotorTitle">
+            <h2 class="spec-title" id="specMotorTitle">Rendimiento y Motor</h2>
+            <ul class="spec-list">
+              <li>
+                <span class="spec-list__label">Motor</span>
+                <span class="spec-list__value" id="specMotor">1.6L 4 Cilindros</span>
+              </li>
+              <li>
+                <span class="spec-list__label">Transmisión</span>
+                <span class="spec-list__value" id="specTransmision"
+                  >Automática 6 Vel</span
+                >
+              </li>
+              <li>
+                <span class="spec-list__label">Tracción</span>
+                <span class="spec-list__value" id="specTraccion"
+                  >Delantera (FWD)</span
+                >
+              </li>
+              <li>
+                <span class="spec-list__label">Rendimiento</span>
+                <span class="spec-list__value" id="specRendimiento"
+                  >16 km/l (Mixto)</span
+                >
+              </li>
+            </ul>
+          </article>
+
+          <article class="spec-block" aria-labelledby="specEstadoTitle">
+            <h2 class="spec-title" id="specEstadoTitle">Estado Actual</h2>
+            <ul class="spec-list">
+              <li>
+                <span class="spec-list__label">Condición</span>
+                <span class="spec-list__value" id="specCondicion"
+                  >Seminuevo / Reparado</span
+                >
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="link-btn"
+                  id="historyBtn"
+                  aria-label="Ver historial de diagnóstico y reparación del vehículo"
+                >
+                  Ver historial de diagnóstico y reparación
+                </button>
+              </li>
+              <li>
+                <span class="spec-list__label">Garantía</span>
+                <span class="spec-list__value" id="specGarantia"
+                  >Limitada (6 meses)</span
+                >
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Columna 2: Propuesta de valor y documentación -->
+        <div class="spec-column">
+          <article class="spec-block" aria-labelledby="specCompromisoTitle">
+            <h2 class="spec-title" id="specCompromisoTitle">
+              Compromiso CAREXP
+            </h2>
+            <ul class="spec-list">
+              <li>
+                <span class="spec-list__label">Calidad</span>
+                <span class="spec-list__value"
+                  >Inspección mecánica aprobada</span
+                >
+              </li>
+              <li>
+                <span class="spec-list__label">Asesoramiento</span>
+                <span class="spec-list__value">Guía en financiamiento</span>
+              </li>
+              <li>
+                <span class="spec-list__label">Seguimiento</span>
+                <span class="spec-list__value">Atención postventa</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="spec-block" aria-labelledby="specDocsTitle">
+            <h2 class="spec-title" id="specDocsTitle">Documentación</h2>
+            <ul class="spec-list">
+              <li>
+                <span class="spec-list__label">Papeles</span>
+                <span class="spec-list__value">En regla (Baja de placas)</span>
+              </li>
+              <li>
+                <span class="spec-list__label">Seguro</span>
+                <span class="spec-list__value">Gestión disponible</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Columna 3: Acciones y sugerencias -->
+        <aside
+          class="action-column"
+          aria-label="Acciones y vehículos sugeridos"
+        >
+          <button
+            type="button"
+            class="cta-btn"
+            id="contactBtn"
+            aria-label="Contactar a un asesor de ventas"
+          >
+            Contactar Asesor
+            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="cta-btn cta-btn--secondary"
+            id="financeBtn"
+            aria-label="Solicitar financiamiento para este vehículo"
+          >
+            Solicitar Financiamiento
+            <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="cta-btn cta-btn--secondary"
+            id="insuranceBtn"
+            aria-label="Cotizar seguro para este vehículo"
+          >
+            Cotizar Seguro
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          </button>
+
+          <!-- Región en vivo para estados de carga, éxito y error -->
+          <div
+            class="feedback"
+            id="statusMessage"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+        </aside>
+      </section>
+
+      <!-- CATÁLOGO: el cliente elige qué auto quiere -->
+      <section class="catalog" id="catalogo" aria-labelledby="catalogoTitle">
+        <div class="catalog__header">
+          <h2 class="catalog__title" id="catalogoTitle">Catálogo disponible</h2>
+          <p class="catalog__hint">
+            Elige un vehículo para ver su ficha y dejar tus datos
+          </p>
+        </div>
+
+        <div class="catalog__grid" id="catalogoGrid"></div>
+
+        <p class="panel__empty" id="catalogoEmpty" hidden>
+          No hay vehículos disponibles en este momento.
+        </p>
+      </section>
+    </main>
+
+    <!-- =====================================================
+         LÓGICA DE CLIENTE (simulación de API REST)
+         ===================================================== -->
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script>
+      "use strict";
+
+      const { $, crear, moneda, numero, mostrarEstado, conEstado } = UI;
+
+      // Código de la unidad que se está mostrando. Cambia cuando el cliente
+      // elige otra tarjeta del catálogo.
+      let vehiculoId = $("main").dataset.vehiculoId;
+      const estado = { vehiculo: null };
+
+      /* ---------- Sesión en el navbar ---------- */
+      function pintarSesion() {
+        const contenedor = $("navbarSession");
+        const usuario = Auth.usuario();
+        contenedor.replaceChildren();
+        $("panelLink").hidden = !Auth.tieneRol(["vendedor", "admin"]);
+
+        if (!usuario) {
+          const alta = crear("a", "navbar__link", "Crear cuenta");
+          alta.href = UI.RUTAS.registro;
+
+          const enlace = crear(
+            "a",
+            "navbar__link navbar__link--accent",
+            "Ingresar",
+          );
+          enlace.href = UI.RUTAS.acceso;
+          contenedor.append(alta, enlace);
+          return;
+        }
+
+        const ficha = crear("div", "navbar__user");
+        ficha.append(
+          crear("span", "navbar__user-name", usuario.nombre),
+          crear("span", "navbar__user-role", usuario.rol),
+        );
+
+        const salir = crear("button", "navbar__logout", "Salir");
+        salir.type = "button";
+        salir.setAttribute("aria-label", "Cerrar sesión");
+        salir.addEventListener("click", () => Auth.cerrar());
+
+        contenedor.append(ficha, salir);
+      }
+
+      /* ---------- Ficha del vehículo (una sola fuente de verdad) ---------- */
+      function pintarVehiculo(vehiculo) {
+        estado.vehiculo = vehiculo;
+        $("statPrecio").textContent = moneda(vehiculo.precio);
+        $("statAnio").textContent = vehiculo.anio;
+        $("statKm").textContent = numero(vehiculo.km);
+        $("heroEyebrow").textContent = vehiculo.modelo;
+
+        // El 4º stat resume la caja: CVT y automáticas cuentan como "Auto".
+        const caja = vehiculo.transmision
+          ? /manual/i.test(vehiculo.transmision)
+            ? "Manual"
+            : "Auto"
+          : "—";
+        $("statCaja").textContent = caja;
+        $("statCilindros").textContent = vehiculo.cilindros
+          ? `${vehiculo.cilindros} Cilindros`
+          : "Cilindros";
+
+        // Ficha técnica: viene del modelo, no de la unidad.
+        $("specMotor").textContent = vehiculo.motor || "No especificado";
+        $("specTransmision").textContent =
+          vehiculo.transmision || "No especificado";
+        $("specTraccion").textContent = vehiculo.traccion || "No especificado";
+        $("specRendimiento").textContent = vehiculo.rendimiento
+          ? `${vehiculo.rendimiento.toLocaleString("es-MX")} km/l (Mixto)`
+          : "No especificado";
+
+        // Condición y garantía: son de esta unidad.
+        $("specCondicion").textContent =
+          vehiculo.condicion || "No especificado";
+        $("specGarantia").textContent = vehiculo.garantiaMeses
+          ? `Limitada (${vehiculo.garantiaMeses} meses)`
+          : "Sin garantía";
+
+        const foto = $("heroCar");
+        if (vehiculo.imagen) {
+          foto.src = vehiculo.imagen;
+          foto.alt = vehiculo.modelo;
+        } else {
+          foto.removeAttribute("src");
+          foto.alt = "";
+        }
+      }
+
+      /* ---------- Catálogo: el cliente elige qué auto quiere ---------- */
+      function tarjetaVehiculo(vehiculo) {
+        const tarjeta = crear("button", "car-card");
+        tarjeta.type = "button";
+        tarjeta.dataset.id = vehiculo.id;
+        tarjeta.setAttribute(
+          "aria-label",
+          `Ver ${vehiculo.modelo} por ${moneda(vehiculo.precio)}`,
+        );
+
+        const marco = crear("div", "car-card__img");
+        const foto = document.createElement("img");
+        foto.src = vehiculo.imagen || UI.SIN_FOTO;
+        foto.alt = vehiculo.modelo;
+        foto.loading = "lazy";
+        marco.append(foto);
+
+        const cuerpo = crear("div", "car-card__body");
+        cuerpo.append(
+          crear("span", "car-card__name", vehiculo.modelo),
+          crear("span", "car-card__meta", `${numero(vehiculo.km)} km`),
+          crear("span", "car-card__price", moneda(vehiculo.precio)),
+        );
+
+        tarjeta.append(marco, cuerpo);
+        tarjeta.addEventListener("click", () => {
+          seleccionarVehiculo(vehiculo);
+          $("main").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        return tarjeta;
+      }
+
+      function seleccionarVehiculo(vehiculo) {
+        vehiculoId = vehiculo.id;
+        $("main").dataset.vehiculoId = vehiculo.id;
+        pintarVehiculo(vehiculo);
+
+        document.querySelectorAll(".car-card").forEach((tarjeta) => {
+          tarjeta.classList.toggle(
+            "car-card--active",
+            tarjeta.dataset.id === vehiculo.id,
+          );
+        });
+      }
+
+      /**
+       * GET /api/vehiculos/catalogo  (público)
+       *
+       * El catálogo manda: la ficha muestra una unidad que existe y está
+       * disponible. Si el código con el que se abrió la página ya se vendió,
+       * se muestra la primera disponible en vez de una ficha muerta.
+       */
+      async function cargarCatalogo(termino = "") {
+        const grilla = $("catalogoGrid");
+        $("catalogoEmpty").textContent = termino
+          ? `No hay vehículos disponibles para “${termino}”.`
+          : "No hay vehículos disponibles en este momento.";
+
+        try {
+          const ruta = termino
+            ? `/vehiculos/catalogo?q=${encodeURIComponent(termino)}`
+            : "/vehiculos/catalogo";
+
+          const r = await API.peticion(ruta);
+          grilla.replaceChildren();
+          $("catalogoEmpty").hidden = r.total > 0;
+
+          r.vehiculos.forEach((vehiculo) =>
+            grilla.append(tarjetaVehiculo(vehiculo)),
+          );
+
+          const elegido =
+            r.vehiculos.find((vehiculo) => vehiculo.id === vehiculoId) ||
+            r.vehiculos[0];
+
+          if (elegido) seleccionarVehiculo(elegido);
+
+          return r;
+        } catch (error) {
+          console.warn("[CAREXP] Catálogo:", error.message);
+          $("catalogoEmpty").hidden = false;
+          $("catalogoEmpty").textContent = "No se pudo cargar el catálogo.";
+          return null;
+        }
+      }
+
+      /* ---------- Casos de uso ---------- */
+      // POST /api/ventas/contacto  (requiere sesión)
+      function contactarAsesor(boton) {
+        if (!Auth.requerirSesion()) return Promise.resolve(null);
+        return conEstado(boton, "Enviando solicitud…", async () => {
+          const r = await API.peticion("/ventas/contacto", {
+            method: "POST",
+            datos: { vehiculoId, canal: "web" },
+          });
+          mostrarEstado(
+            $("statusMessage"),
+            "success",
+            `${r.mensaje} Folio: ${r.folio}`,
+          );
+          return r;
+        });
+      }
+
+      // POST /api/financiamiento/solicitudes  (requiere sesión)
+      function solicitarFinanciamiento(boton) {
+        if (!Auth.requerirSesion()) return Promise.resolve(null);
+        return conEstado(boton, "Enviando solicitud…", async () => {
+          const r = await API.peticion("/financiamiento/solicitudes", {
+            method: "POST",
+            datos: {
+              vehiculoId,
+              precio: estado.vehiculo ? estado.vehiculo.precio : null,
+            },
+          });
+          mostrarEstado(
+            $("statusMessage"),
+            "success",
+            `${r.mensaje} Folio: ${r.folio}`,
+          );
+          return r;
+        });
+      }
+
+      // POST /api/seguros/cotizaciones  (requiere sesión)
+      function cotizarSeguro(boton) {
+        if (!Auth.requerirSesion()) return Promise.resolve(null);
+        return conEstado(boton, "Cotizando…", async () => {
+          const r = await API.peticion("/seguros/cotizaciones", {
+            method: "POST",
+            datos: { vehiculoId },
+          });
+          mostrarEstado(
+            $("statusMessage"),
+            "success",
+            `${r.mensaje} Folio: ${r.folio}`,
+          );
+          return r;
+        });
+      }
+
+      // La búsqueda filtra el catálogo: solo se puede elegir lo disponible.
+      function buscarVehiculos(termino) {
+        return conEstado(null, "Buscando vehículos…", async () => {
+          const r = await cargarCatalogo(termino);
+
+          if (r) {
+            mostrarEstado(
+              $("statusMessage"),
+              r.total === 0 ? "error" : "success",
+              r.total === 0
+                ? `No hay vehículos disponibles para “${termino}”.`
+                : `${r.total} ${
+                    r.total === 1 ? "vehículo disponible" : "vehículos disponibles"
+                  } para “${termino}”.`,
+            );
+          }
+
+          return r;
+        });
+      }
+
+      // GET /api/taller/vehiculos/{id}/historial  (público)
+      function verHistorialTaller(boton) {
+        return conEstado(boton, "Consultando historial…", async () => {
+          const r = await API.peticion(
+            `/taller/vehiculos/${encodeURIComponent(vehiculoId)}/historial`,
+          );
+          mostrarEstado(
+            $("statusMessage"),
+            "success",
+            "Historial del taller: " +
+              r.intervenciones
+                .map((i) => `${i.fecha} · ${i.tipo}: ${i.detalle}`)
+                .join(" | "),
+          );
+          return r;
+        });
+      }
+
+      /* ---------- Eventos ---------- */
+      $("contactBtn").addEventListener("click", (e) =>
+        contactarAsesor(e.currentTarget),
+      );
+
+      $("financeBtn").addEventListener("click", (e) =>
+        solicitarFinanciamiento(e.currentTarget),
+      );
+
+      $("insuranceBtn").addEventListener("click", (e) =>
+        cotizarSeguro(e.currentTarget),
+      );
+
+      $("historyBtn").addEventListener("click", (e) =>
+        verHistorialTaller(e.currentTarget),
+      );
+
+      $("searchForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = $("searchInput");
+        if (!input.value.trim()) {
+          mostrarEstado(
+            $("statusMessage"),
+            "error",
+            "Escribe un término para buscar.",
+          );
+          input.focus();
+          return;
+        }
+        const r = await buscarVehiculos(input.value.trim());
+        if (r) input.value = "";
+      });
+
+      /* ---------- Inicio ---------- */
+      pintarSesion();
+      cargarCatalogo();
+    </script>
+  </body>
+</html>

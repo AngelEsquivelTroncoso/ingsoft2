@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAREXP - Panel del vendedor</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body data-rol-requerido="vendedor,admin">
+    <!-- Se muestra cuando la sesión existe pero el rol no autoriza (403) -->
+    <div class="sin-permiso" id="sinPermiso" hidden>
+      <i class="fa-solid fa-lock sin-permiso__icon" aria-hidden="true"></i>
+      <h1 class="sin-permiso__title">Acceso denegado (403)</h1>
+      <p class="sin-permiso__text" id="sinPermisoTexto"></p>
+      <a class="cta-btn" href="index.html">Volver a la tienda</a>
+    </div>
+
+    <div class="dashboard">
+      <!-- =====================================================
+           BARRA LATERAL
+           ===================================================== -->
+      <aside class="sidebar" aria-label="Barra lateral del vendedor">
+        <div class="sidebar__brand">
+          <i class="fa-solid fa-car-side" aria-hidden="true"></i>
+          <span>CAREXP</span>
+        </div>
+
+        <nav class="sidebar__nav" aria-label="Navegación del vendedor">
+          <ul class="sidebar__list">
+            <li>
+              <a
+                class="sidebar__link sidebar__link--active"
+                href="#inicio"
+                aria-current="true"
+              >
+                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                <span>Inicio</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar__link" href="#solicitudes">
+                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                <span>Solicitudes de Asesoría</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar__link" href="#registrar-venta">
+                <i class="fa-solid fa-file-signature" aria-hidden="true"></i>
+                <span>Registrar Venta</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar__link" href="#almacen">
+                <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
+                <span>Almacén</span>
+              </a>
+            </li>
+            <li id="navUsuariosItem" hidden>
+              <a class="sidebar__link" href="#usuarios">
+                <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
+                <span>Usuarios</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="sidebar__user">
+            <span class="sidebar__avatar" id="sidebarAvatar" aria-hidden="true">–</span>
+            <div>
+              <span class="sidebar__user-name" id="sidebarNombre">—</span>
+              <span class="sidebar__user-role" id="sidebarRol">—</span>
+            </div>
+          </div>
+          <a class="sidebar__link" href="index.html">
+            <i class="fa-solid fa-store" aria-hidden="true"></i>
+            <span>Ver tienda</span>
+          </a>
+          <button
+            type="button"
+            class="sidebar__link sidebar__link--logout"
+            id="logoutBtn"
+            aria-label="Cerrar sesión"
+          >
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- =====================================================
+           CONTENIDO PRINCIPAL
+           ===================================================== -->
+      <main class="dashboard__main" id="main">
+        <header class="dashboard__header">
+          <div>
+            <h1 class="dashboard__title">Panel del vendedor</h1>
+            <p class="dashboard__subtitle">
+              Atiende solicitudes de asesoría y registra ventas de vehículos.
+            </p>
+          </div>
+          <p class="dashboard__date" id="todayLabel"></p>
+        </header>
+
+        <!-- Mensajes globales (cerrar sesión, errores de carga) -->
+        <div
+          class="feedback"
+          id="globalStatus"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <!-- INICIO: resumen del día -->
+        <section
+          class="dashboard__section"
+          id="inicio"
+          aria-labelledby="inicioTitle"
+        >
+          <h2 class="visually-hidden" id="inicioTitle">Resumen del día</h2>
+          <div class="stats-bar">
+            <article class="stat">
+              <i
+                class="fa-solid fa-hourglass-half stat__icon"
+                aria-hidden="true"
+              ></i>
+              <div class="stat__text">
+                <span class="stat__value" id="statEnEspera">–</span>
+                <span class="stat__label">Solicitudes en espera</span>
+              </div>
+            </article>
+            <article class="stat">
+              <i class="fa-solid fa-car stat__icon" aria-hidden="true"></i>
+              <div class="stat__text">
+                <span class="stat__value" id="statDisponibles">–</span>
+                <span class="stat__label">Vehículos disponibles</span>
+              </div>
+            </article>
+            <article class="stat">
+              <i
+                class="fa-solid fa-handshake stat__icon"
+                aria-hidden="true"
+              ></i>
+              <div class="stat__text">
+                <span class="stat__value" id="statVendidosHoy">–</span>
+                <span class="stat__label">Ventas de hoy</span>
+              </div>
+            </article>
+            <article class="stat">
+              <i
+                class="fa-solid fa-dollar-sign stat__icon"
+                aria-hidden="true"
+              ></i>
+              <div class="stat__text">
+                <span class="stat__value" id="statTotalHoy">–</span>
+                <span class="stat__label">Total vendido MXN</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SOLICITUDES DE ASESORÍA (cola de trabajo) -->
+        <section
+          class="dashboard__section"
+          id="solicitudes"
+          aria-labelledby="solicitudesTitle"
+        >
+          <h2 class="dashboard__section-title" id="solicitudesTitle">
+            Solicitudes de asesoría
+          </h2>
+
+          <div class="panel">
+            <div class="panel__header">
+              <h3 class="panel__title">Cola de atención</h3>
+              <p class="panel__hint">
+                Clientes que pidieron asesoría desde la página web
+              </p>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <table class="data-table">
+                <caption class="visually-hidden">
+                  Solicitudes de asesoría pendientes de asignar
+                </caption>
+                <thead>
+                  <tr>
+                    <th class="data-table__head" scope="col">Cliente</th>
+                    <th class="data-table__head" scope="col">
+                      Vehículo de interés
+                    </th>
+                    <th class="data-table__head" scope="col">Recibida</th>
+                    <th class="data-table__head" scope="col">Estado</th>
+                    <th class="data-table__head" scope="col">
+                      <span class="visually-hidden">Acciones</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="solicitudesBody"></tbody>
+              </table>
+              <p class="panel__empty" id="solicitudesEmpty" hidden>
+                No hay solicitudes en espera. Cuando un cliente pida asesoría,
+                aparecerá aquí.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- REGISTRAR VENTA (caso de uso principal) -->
+        <section
+          class="dashboard__section"
+          id="registrar-venta"
+          aria-labelledby="ventaTitle"
+        >
+          <h2 class="dashboard__section-title" id="ventaTitle">
+            Registrar venta
+          </h2>
+
+          <div class="panel">
+            <div class="panel__header">
+              <h3 class="panel__title">Nueva venta</h3>
+              <p class="panel__hint">Todos los campos son obligatorios</p>
+            </div>
+
+            <div class="panel__body">
+              <form
+                class="form"
+                id="ventaForm"
+                novalidate
+                aria-label="Formulario de registro de venta"
+              >
+                <input type="hidden" id="solicitudId" name="solicitudId" />
+
+                <!-- Sección 1: vehículo -->
+                <fieldset class="form__section">
+                  <legend class="form__legend">Selección de vehículo</legend>
+                  <div class="form__grid">
+                    <div class="form__field form__field--wide">
+                      <label class="form__label" for="vehiculoId"
+                        >Vehículo disponible</label
+                      >
+                      <select
+                        class="form__input"
+                        id="vehiculoId"
+                        name="vehiculoId"
+                        aria-label="Seleccionar vehículo disponible del catálogo"
+                        aria-describedby="vehiculoIdError"
+                      >
+                        <option value="">Cargando catálogo…</option>
+                      </select>
+                      <span class="form__error" id="vehiculoIdError"></span>
+                    </div>
+                  </div>
+
+                  <div class="vehicle-summary" id="vehicleSummary" hidden>
+                    <div class="vehicle-summary__item">
+                      <span class="vehicle-summary__label"
+                        >Precio de lista</span
+                      >
+                      <span class="vehicle-summary__value" id="summaryPrecio"
+                        >–</span
+                      >
+                    </div>
+                    <div class="vehicle-summary__item">
+                      <span class="vehicle-summary__label">Año</span>
+                      <span class="vehicle-summary__value" id="summaryAnio"
+                        >–</span
+                      >
+                    </div>
+                    <div class="vehicle-summary__item">
+                      <span class="vehicle-summary__label">Kilómetros</span>
+                      <span class="vehicle-summary__value" id="summaryKm"
+                        >–</span
+                      >
+                    </div>
+                  </div>
+                </fieldset>
+
+                <!-- Sección 2: cliente -->
+                <fieldset class="form__section">
+                  <legend class="form__legend">Datos del cliente</legend>
+                  <div class="form__grid">
+                    <div class="form__field form__field--wide">
+                      <label class="form__label" for="nombre"
+                        >Nombre completo</label
+                      >
+                      <input
+                        class="form__input"
+                        type="text"
+                        id="nombre"
+                        name="nombre"
+                        placeholder="Ej. María Fernanda López"
+                        autocomplete="off"
+                        aria-label="Nombre completo del cliente"
+                        aria-describedby="nombreError"
+                      />
+                      <span class="form__error" id="nombreError"></span>
+                    </div>
+
+                    <div class="form__field">
+                      <label class="form__label" for="telefono">Teléfono</label>
+                      <input
+                        class="form__input"
+                        type="tel"
+                        id="telefono"
+                        name="telefono"
+                        placeholder="55 5550 0142"
+                        autocomplete="off"
+                        aria-label="Teléfono del cliente"
+                        aria-describedby="telefonoError"
+                      />
+                      <span class="form__error" id="telefonoError"></span>
+                    </div>
+
+                    <div class="form__field">
+                      <label class="form__label" for="correo"
+                        >Correo electrónico</label
+                      >
+                      <input
+                        class="form__input"
+                        type="email"
+                        id="correo"
+                        name="correo"
+                        placeholder="cliente@correo.com"
+                        autocomplete="off"
+                        aria-label="Correo electrónico del cliente"
+                        aria-describedby="correoError"
+                      />
+                      <span class="form__error" id="correoError"></span>
+                    </div>
+
+                    <div class="form__field form__field--wide">
+                      <label class="form__label" for="metodoPago"
+                        >Método de pago</label
+                      >
+                      <select
+                        class="form__input"
+                        id="metodoPago"
+                        name="metodoPago"
+                        aria-label="Método de pago del cliente"
+                        aria-describedby="metodoPagoError"
+                      >
+                        <option value="">Selecciona un método</option>
+                        <option value="Contado">Contado</option>
+                        <option value="Transferencia">
+                          Transferencia bancaria
+                        </option>
+                        <option value="Tarjeta">
+                          Tarjeta de crédito o débito
+                        </option>
+                        <option value="Financiamiento">Financiamiento</option>
+                      </select>
+                      <span class="form__error" id="metodoPagoError"></span>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="form__actions">
+                  <div
+                    class="feedback"
+                    id="formStatus"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                  ></div>
+                  <button
+                    type="submit"
+                    class="cta-btn"
+                    id="submitBtn"
+                    aria-label="Completar registro de venta"
+                  >
+                    Completar Registro de Venta
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        <!-- ALMACÉN: existencias por modelo + alta de unidades -->
+        <section
+          class="dashboard__section"
+          id="almacen"
+          aria-labelledby="almacenTitle"
+        >
+          <h2 class="dashboard__section-title" id="almacenTitle">Almacén</h2>
+
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Existencias por modelo</h3>
+                <p class="panel__hint">
+                  El stock se cuenta solo: cada venta descuenta una unidad
+                </p>
+              </div>
+              <button
+                type="button"
+                class="cta-btn cta-btn--compact"
+                id="altaVehiculoBtn"
+                aria-label="Dar de alta un vehículo en el almacén"
+              >
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Dar de alta vehículo
+              </button>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <table class="data-table">
+                <caption class="visually-hidden">
+                  Unidades disponibles y vendidas por modelo
+                </caption>
+                <thead>
+                  <tr>
+                    <th class="data-table__head" scope="col">Modelo</th>
+                    <th class="data-table__head" scope="col">Disponibles</th>
+                    <th class="data-table__head" scope="col">Vendidos</th>
+                    <th class="data-table__head" scope="col">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="almacenBody"></tbody>
+              </table>
+              <p class="panel__empty" id="almacenEmpty" hidden>
+                Todavía no hay unidades cargadas. Usa “Dar de alta vehículo”
+                para registrar la primera.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- USUARIOS DEL SISTEMA (solo admin) -->
+        <section
+          class="dashboard__section"
+          id="usuarios"
+          aria-labelledby="usuariosTitle"
+          hidden
+        >
+          <h2 class="dashboard__section-title" id="usuariosTitle">
+            Usuarios del sistema
+          </h2>
+
+          <div class="panel">
+            <div class="panel__header">
+              <h3 class="panel__title">Cuentas registradas</h3>
+              <p class="panel__hint">
+                Sección visible solo para el rol admin
+              </p>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <table class="data-table">
+                <caption class="visually-hidden">
+                  Usuarios registrados en CAREXP
+                </caption>
+                <thead>
+                  <tr>
+                    <th class="data-table__head" scope="col">Nombre</th>
+                    <th class="data-table__head" scope="col">Correo</th>
+                    <th class="data-table__head" scope="col">Rol</th>
+                  </tr>
+                </thead>
+                <tbody id="usuariosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =====================================================
+         MODAL: CONFIRMACIÓN DE VENTA GENERADA
+         ===================================================== -->
+    <dialog class="modal" id="confirmModal" aria-labelledby="modalTitle">
+      <header class="modal__header">
+        <span class="modal__icon" aria-hidden="true">
+          <i class="fa-solid fa-circle-check"></i>
+        </span>
+        <h2 class="modal__title" id="modalTitle">
+          Confirmación de venta generada
+        </h2>
+      </header>
+
+      <div class="modal__body">
+        <dl class="modal__list">
+          <dt class="modal__term">Folio</dt>
+          <dd class="modal__detail" id="modalFolio"></dd>
+          <dt class="modal__term">Vehículo</dt>
+          <dd class="modal__detail" id="modalVehiculo"></dd>
+          <dt class="modal__term">Cliente</dt>
+          <dd class="modal__detail" id="modalCliente"></dd>
+          <dt class="modal__term">Método de pago</dt>
+          <dd class="modal__detail" id="modalPago"></dd>
+          <dt class="modal__term">Total</dt>
+          <dd class="modal__detail" id="modalTotal"></dd>
+        </dl>
+      </div>
+
+      <footer class="modal__footer">
+        <button
+          type="button"
+          class="cta-btn cta-btn--compact"
+          id="modalCloseBtn"
+          aria-label="Cerrar la confirmación de venta"
+        >
+          Entendido
+        </button>
+      </footer>
+    </dialog>
+
+    <!-- =====================================================
+         MODAL: ALTA DE VEHÍCULO EN EL ALMACÉN
+         ===================================================== -->
+    <dialog class="modal" id="altaModal" aria-labelledby="altaTitle">
+      <header class="modal__header">
+        <span class="modal__icon" aria-hidden="true">
+          <i class="fa-solid fa-car-side"></i>
+        </span>
+        <h2 class="modal__title" id="altaTitle">Dar de alta un vehículo</h2>
+      </header>
+
+      <form class="modal__body" id="altaForm" novalidate>
+        <div class="form__grid">
+          <div class="form__field">
+            <label class="form__label" for="altaMarca">Marca</label>
+            <input
+              class="form__input"
+              type="text"
+              id="altaMarca"
+              name="marca"
+              placeholder="Ej. Nissan"
+              autocomplete="off"
+              aria-describedby="altaMarcaError"
+            />
+            <span class="form__error" id="altaMarcaError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="altaModelo">Modelo</label>
+            <input
+              class="form__input"
+              type="text"
+              id="altaModelo"
+              name="modelo"
+              placeholder="Ej. Versa"
+              autocomplete="off"
+              aria-describedby="altaModeloError"
+            />
+            <span class="form__error" id="altaModeloError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="altaVersion"
+              >Versión (opcional)</label
+            >
+            <input
+              class="form__input"
+              type="text"
+              id="altaVersion"
+              name="version"
+              placeholder="Ej. 1.6L Automático"
+              autocomplete="off"
+              aria-describedby="altaVersionError"
+            />
+            <span class="form__error" id="altaVersionError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="altaAnio">Año</label>
+            <input
+              class="form__input"
+              type="number"
+              id="altaAnio"
+              name="anio"
+              min="1950"
+              max="2027"
+              placeholder="2018"
+              autocomplete="off"
+              aria-describedby="altaAnioError"
+            />
+            <span class="form__error" id="altaAnioError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="altaPrecio">Precio MXN</label>
+            <input
+              class="form__input"
+              type="number"
+              id="altaPrecio"
+              name="precio"
+              min="1"
+              step="0.01"
+              placeholder="140000"
+              autocomplete="off"
+              aria-describedby="altaPrecioError"
+            />
+            <span class="form__error" id="altaPrecioError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="altaKm">Kilometraje</label>
+            <input
+              class="form__input"
+              type="number"
+              id="altaKm"
+              name="km"
+              min="0"
+              placeholder="62000"
+              autocomplete="off"
+              aria-describedby="altaKmError"
+            />
+            <span class="form__error" id="altaKmError"></span>
+          </div>
+
+          <div class="form__field form__field--wide">
+            <label class="form__label" for="altaCodigo"
+              >Código (opcional)</label
+            >
+            <input
+              class="form__input"
+              type="text"
+              id="altaCodigo"
+              name="codigo"
+              placeholder="En blanco se genera: CRX-2018-015"
+              autocomplete="off"
+              aria-describedby="altaCodigoError"
+            />
+            <span class="form__error" id="altaCodigoError"></span>
+          </div>
+
+          <div class="form__field form__field--wide">
+            <span class="form__label" id="altaImagenLabel">Foto del vehículo</span>
+            <div
+              class="image-picker"
+              id="altaImagenGrid"
+              role="radiogroup"
+              aria-labelledby="altaImagenLabel"
+            ></div>
+            <span class="form__hint">
+              Las fotos salen de la carpeta img/vehiculos del servidor
+            </span>
+            <span class="form__error" id="altaImagenError"></span>
+          </div>
+
+          <fieldset class="form__field form__field--wide alta-ficha">
+            <legend class="form__label">
+              Ficha técnica (solo se guarda si el modelo es nuevo)
+            </legend>
+            <div class="form__grid">
+              <div class="form__field">
+                <label class="form__label" for="altaMotor">Motor</label>
+                <input
+                  class="form__input"
+                  type="text"
+                  id="altaMotor"
+                  name="motor"
+                  placeholder="Ej. 1.6L 4 Cilindros"
+                  autocomplete="off"
+                  aria-describedby="altaMotorError"
+                />
+                <span class="form__error" id="altaMotorError"></span>
+              </div>
+
+              <div class="form__field">
+                <label class="form__label" for="altaTransmision"
+                  >Transmisión</label
+                >
+                <input
+                  class="form__input"
+                  type="text"
+                  id="altaTransmision"
+                  name="transmision"
+                  placeholder="Ej. CVT"
+                  autocomplete="off"
+                  aria-describedby="altaTransmisionError"
+                />
+                <span class="form__error" id="altaTransmisionError"></span>
+              </div>
+
+              <div class="form__field">
+                <label class="form__label" for="altaTraccion">Tracción</label>
+                <input
+                  class="form__input"
+                  type="text"
+                  id="altaTraccion"
+                  name="traccion"
+                  placeholder="Ej. Delantera (FWD)"
+                  autocomplete="off"
+                  aria-describedby="altaTraccionError"
+                />
+                <span class="form__error" id="altaTraccionError"></span>
+              </div>
+
+              <div class="form__field">
+                <label class="form__label" for="altaCilindros">Cilindros</label>
+                <input
+                  class="form__input"
+                  type="number"
+                  id="altaCilindros"
+                  name="cilindros"
+                  min="1"
+                  max="16"
+                  placeholder="4"
+                  autocomplete="off"
+                  aria-describedby="altaCilindrosError"
+                />
+                <span class="form__error" id="altaCilindrosError"></span>
+              </div>
+
+              <div class="form__field">
+                <label class="form__label" for="altaRendimiento"
+                  >Rendimiento (km/l)</label
+                >
+                <input
+                  class="form__input"
+                  type="number"
+                  id="altaRendimiento"
+                  name="rendimiento"
+                  min="0"
+                  max="50"
+                  step="0.1"
+                  placeholder="16.5"
+                  autocomplete="off"
+                  aria-describedby="altaRendimientoError"
+                />
+                <span class="form__error" id="altaRendimientoError"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form__field form__field--wide alta-ficha">
+            <legend class="form__label">Estado de esta unidad</legend>
+            <div class="form__grid">
+              <div class="form__field">
+                <label class="form__label" for="altaCondicion"
+                  >Condición</label
+                >
+                <select
+                  class="form__input"
+                  id="altaCondicion"
+                  name="condicion"
+                  aria-describedby="altaCondicionError"
+                >
+                  <option value="Seminuevo" selected>Seminuevo</option>
+                  <option value="Usado certificado">Usado certificado</option>
+                  <option value="Usado">Usado</option>
+                </select>
+                <span class="form__error" id="altaCondicionError"></span>
+              </div>
+
+              <div class="form__field">
+                <label class="form__label" for="altaGarantia"
+                  >Garantía (meses)</label
+                >
+                <input
+                  class="form__input"
+                  type="number"
+                  id="altaGarantia"
+                  name="garantiaMeses"
+                  min="0"
+                  max="120"
+                  placeholder="6"
+                  autocomplete="off"
+                  aria-describedby="altaGarantiaError"
+                />
+                <span class="form__error" id="altaGarantiaError"></span>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div
+          class="feedback"
+          id="altaStatus"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+      </form>
+
+      <footer class="modal__footer">
+        <button
+          type="button"
+          class="cta-btn cta-btn--compact cta-btn--secondary"
+          id="altaCancelar"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="cta-btn cta-btn--compact"
+          id="altaSubmit"
+          form="altaForm"
+        >
+          Guardar vehículo
+        </button>
+      </footer>
+    </dialog>
+
+    <!-- =====================================================
+         LÓGICA DE CLIENTE + BACKEND SIMULADO
+         ===================================================== -->
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script>
+      "use strict";
+
+      const { $, crear, moneda, mostrarEstado, ocultarEstado } = UI;
+
+      const estadoActual = { vehiculos: [], usuario: null };
+
+      /* =======================================================
+         1. SESIÓN Y ROL
+         ======================================================= */
+      const iniciales = (nombre) =>
+        String(nombre)
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((parte) => parte[0].toUpperCase())
+          .join("");
+
+      function pintarSesion(usuario) {
+        estadoActual.usuario = usuario;
+        $("sidebarNombre").textContent = usuario.nombre;
+        $("sidebarRol").textContent =
+          usuario.rol === API.ROL.ADMIN ? "Administración" : "Agencia CAREXP";
+        $("sidebarAvatar").textContent = iniciales(usuario.nombre);
+
+        const esAdmin = usuario.rol === API.ROL.ADMIN;
+        $("navUsuariosItem").hidden = !esAdmin;
+        $("usuarios").hidden = !esAdmin;
+      }
+
+      /** Sesión vencida a mitad de la operación: se vuelve al login. */
+      function sesionExpirada(error) {
+        if (!error || error.status !== 401) return false;
+        Auth.limpiar();
+        window.location.replace(`${UI.RUTAS.acceso}?motivo=sesion`);
+        return true;
+      }
+
+      /* =======================================================
+         2. CATÁLOGO
+         ======================================================= */
+      async function cargarVehiculos() {
+        const select = $("vehiculoId");
+        try {
+          const r = await API.peticion("/vehiculos/disponibles");
+          estadoActual.vehiculos = r.vehiculos;
+
+          select.replaceChildren(
+            new Option("Selecciona un vehículo disponible", ""),
+          );
+          r.vehiculos.forEach((v) => {
+            select.add(
+              new Option(`${v.modelo} — ${moneda(v.precio)} MXN`, v.id),
+            );
+          });
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Catálogo:", error);
+          select.replaceChildren(
+            new Option("No se pudo cargar el catálogo", ""),
+          );
+          mostrarEstado(
+            $("globalStatus"),
+            "error",
+            error.message || "No se pudo cargar el catálogo de vehículos.",
+          );
+        }
+        actualizarResumenVehiculo();
+      }
+
+      function actualizarResumenVehiculo() {
+        const v = estadoActual.vehiculos.find(
+          (x) => x.id === $("vehiculoId").value,
+        );
+        $("vehicleSummary").hidden = !v;
+        if (v) {
+          $("summaryPrecio").textContent = moneda(v.precio) + " MXN";
+          $("summaryAnio").textContent = v.anio;
+          $("summaryKm").textContent = v.km.toLocaleString("es-MX");
+        }
+      }
+
+      /* =======================================================
+         3. COLA DE SOLICITUDES
+         ======================================================= */
+      async function cargarSolicitudes() {
+        const cuerpo = $("solicitudesBody");
+        try {
+          const r = await API.peticion("/solicitudes");
+          cuerpo.replaceChildren();
+          $("solicitudesEmpty").hidden = r.solicitudes.length > 0;
+
+          r.solicitudes.forEach((s) => {
+            const fila = crear("tr", "data-table__row");
+
+            const celdaCliente = crear(
+              "td",
+              "data-table__cell data-table__cell--strong",
+              s.cliente,
+            );
+            celdaCliente.append(
+              crear("span", "data-table__sub", `${s.telefono} · ${s.correo}`),
+            );
+
+            const celdaAuto = crear(
+              "td",
+              "data-table__cell",
+              s.vehiculoModelo || "Sin preferencia",
+            );
+            const celdaTiempo = crear(
+              "td",
+              "data-table__cell data-table__cell--mono",
+              s.recibida,
+            );
+
+            const celdaEstado = crear("td", "data-table__cell");
+            const enEspera = s.estado === "En espera";
+            celdaEstado.append(
+              crear(
+                "span",
+                `badge ${enEspera ? "badge--waiting" : "badge--attending"}`,
+                s.estado,
+              ),
+            );
+
+            const celdaAccion = crear(
+              "td",
+              "data-table__cell data-table__cell--actions",
+            );
+            const boton = crear(
+              "button",
+              "cta-btn cta-btn--compact" +
+                (enEspera ? "" : " cta-btn--secondary"),
+              enEspera ? "Atender" : "Continuar",
+            );
+            boton.type = "button";
+            boton.dataset.solicitudId = s.id;
+            boton.setAttribute(
+              "aria-label",
+              `${enEspera ? "Atender" : "Continuar con"} la solicitud de ${s.cliente}`,
+            );
+            celdaAccion.append(boton);
+
+            fila.append(
+              celdaCliente,
+              celdaAuto,
+              celdaTiempo,
+              celdaEstado,
+              celdaAccion,
+            );
+            cuerpo.append(fila);
+          });
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Solicitudes:", error);
+          mostrarEstado(
+            $("globalStatus"),
+            "error",
+            error.message || "No se pudo cargar la cola de solicitudes.",
+          );
+        }
+      }
+
+      /* =======================================================
+         4. RESUMEN
+         ======================================================= */
+      async function cargarResumen() {
+        try {
+          const r = await API.peticion("/ventas/resumen");
+          $("statEnEspera").textContent = r.enEspera;
+          $("statDisponibles").textContent = r.disponibles;
+          $("statVendidosHoy").textContent = r.vendidosHoy;
+          $("statTotalHoy").textContent = moneda(r.totalHoy);
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Resumen:", error);
+        }
+      }
+
+      /* =======================================================
+         5. ALMACÉN (stock por modelo y alta de unidades)
+         ======================================================= */
+      async function cargarAlmacen() {
+        const cuerpo = $("almacenBody");
+        try {
+          const r = await API.peticion("/almacen");
+          cuerpo.replaceChildren();
+          $("almacenEmpty").hidden = r.modelos.length > 0;
+
+          r.modelos.forEach((m) => {
+            const fila = crear("tr", "data-table__row");
+
+            const celdaDisponibles = crear("td", "data-table__cell");
+            if (m.disponibles === 0) {
+              celdaDisponibles.append(
+                crear("span", "badge badge--waiting", "Agotado"),
+              );
+            } else {
+              celdaDisponibles.append(
+                crear(
+                  "span",
+                  "badge badge--attending",
+                  `${m.disponibles} disponibles`,
+                ),
+              );
+            }
+
+            fila.append(
+              crear(
+                "td",
+                "data-table__cell data-table__cell--strong",
+                m.modelo,
+              ),
+              celdaDisponibles,
+              crear(
+                "td",
+                "data-table__cell data-table__cell--mono",
+                String(m.vendidos),
+              ),
+              crear(
+                "td",
+                "data-table__cell data-table__cell--mono",
+                String(m.total),
+              ),
+            );
+            cuerpo.append(fila);
+          });
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Almacén:", error);
+          mostrarEstado(
+            $("globalStatus"),
+            "error",
+            error.message || "No se pudo cargar el almacén.",
+          );
+        }
+      }
+
+      /** Campo del formulario de alta -> id del input y de su error. */
+      const ALTA_CAMPOS = {
+        marca: "altaMarca",
+        modelo: "altaModelo",
+        version: "altaVersion",
+        anio: "altaAnio",
+        precio: "altaPrecio",
+        km: "altaKm",
+        codigo: "altaCodigo",
+        motor: "altaMotor",
+        transmision: "altaTransmision",
+        traccion: "altaTraccion",
+        cilindros: "altaCilindros",
+        rendimiento: "altaRendimiento",
+        condicion: "altaCondicion",
+        garantiaMeses: "altaGarantia",
+      };
+
+      /* ---------- Fotos del catálogo (carpeta img/vehiculos) ---------- */
+      function opcionImagen(url, etiqueta, marcada) {
+        const envoltorio = crear("label", "image-option");
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "imagen";
+        radio.value = url;
+        radio.defaultChecked = marcada;
+
+        const vista = document.createElement("img");
+        vista.src = url || UI.SIN_FOTO;
+        vista.alt = etiqueta;
+        vista.loading = "lazy";
+
+        envoltorio.append(radio, vista, crear("span", "", etiqueta));
+        return envoltorio;
+      }
+
+      /**
+       * Las fotos no se suben: se eligen de img/vehiculos. La lista la arma
+       * el servidor leyendo el disco, así que un archivo nuevo aparece acá
+       * sin tocar código.
+       */
+      async function cargarPickerImagenes() {
+        const contenedor = $("altaImagenGrid");
+        contenedor.replaceChildren(opcionImagen("", "Sin foto", true));
+
+        try {
+          const r = await API.peticion("/imagenes");
+
+          if (r.imagenes.length === 0) {
+            $("altaImagenError").textContent =
+              "No hay fotos en img/vehiculos: se guardará sin foto.";
+            return;
+          }
+
+          contenedor.append(
+            ...r.imagenes.map((foto) =>
+              opcionImagen(foto.url, foto.archivo, false),
+            ),
+          );
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Fotos:", error);
+          $("altaImagenError").textContent = "No se pudieron leer las fotos.";
+        }
+      }
+
+      function limpiarAlta() {
+        Object.values(ALTA_CAMPOS).forEach((id) => {
+          $(id).classList.remove("form__input--invalid");
+          $(id).removeAttribute("aria-invalid");
+          $(`${id}Error`).textContent = "";
+        });
+        $("altaImagenGrid").classList.remove("image-picker--invalid");
+        $("altaImagenError").textContent = "";
+        ocultarEstado($("altaStatus"));
+      }
+
+      function abrirAlta() {
+        $("altaForm").reset();
+        limpiarAlta();
+        $("altaModal").showModal();
+        $("altaMarca").focus();
+        cargarPickerImagenes();
+      }
+
+      function marcarErroresAlta(errores = {}) {
+        let primero = null;
+        Object.entries(ALTA_CAMPOS).forEach(([campo, id]) => {
+          if (errores[campo]) {
+            $(id).classList.add("form__input--invalid");
+            $(id).setAttribute("aria-invalid", "true");
+            $(`${id}Error`).textContent = errores[campo];
+            primero = primero || $(id);
+          }
+        });
+
+        if (errores.imagen) {
+          $("altaImagenGrid").classList.add("image-picker--invalid");
+          $("altaImagenError").textContent = errores.imagen;
+        }
+
+        if (primero) primero.focus();
+      }
+
+      async function registrarAlta(evento) {
+        evento.preventDefault();
+        const boton = $("altaSubmit");
+        limpiarAlta();
+        boton.disabled = true;
+        boton.setAttribute("aria-busy", "true");
+
+        const datos = {
+          marca: $("altaMarca").value,
+          modelo: $("altaModelo").value,
+          version: $("altaVersion").value,
+          anio: $("altaAnio").value,
+          precio: $("altaPrecio").value,
+          km: $("altaKm").value,
+          codigo: $("altaCodigo").value,
+          motor: $("altaMotor").value,
+          transmision: $("altaTransmision").value,
+          traccion: $("altaTraccion").value,
+          cilindros: $("altaCilindros").value,
+          rendimiento: $("altaRendimiento").value,
+          condicion: $("altaCondicion").value,
+          garantiaMeses: $("altaGarantia").value,
+          imagen: new FormData($("altaForm")).get("imagen") || "",
+        };
+
+        try {
+          const r = await API.peticion("/vehiculos", {
+            method: "POST",
+            datos,
+          });
+          $("altaModal").close();
+          mostrarEstado(
+            $("globalStatus"),
+            "success",
+            `${r.vehiculo.modelo} (${r.vehiculo.id}) se agregó al almacén.`,
+          );
+
+          // El stock, el catálogo de venta y el resumen salen de la misma
+          // base: se recargan juntos para que no queden desfasados.
+          await Promise.all([
+            cargarAlmacen(),
+            cargarVehiculos(),
+            cargarResumen(),
+          ]);
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error(`[CAREXP] ${error.status || "Error"}:`, error.message);
+
+          if (error.status === 400) {
+            mostrarEstado($("altaStatus"), "error", error.message);
+            marcarErroresAlta(error.detalle.errores);
+          } else {
+            mostrarEstado(
+              $("altaStatus"),
+              "error",
+              error.message || "No se pudo dar de alta el vehículo.",
+            );
+          }
+        } finally {
+          boton.disabled = false;
+          boton.removeAttribute("aria-busy");
+        }
+      }
+
+      /* =======================================================
+         6. ATENDER SOLICITUD
+         ======================================================= */
+      async function atenderSolicitud(boton) {
+        const id = boton.dataset.solicitudId;
+        boton.disabled = true;
+        boton.setAttribute("aria-busy", "true");
+        try {
+          const r = await API.peticion(
+            `/solicitudes/${encodeURIComponent(id)}/asignar`,
+            { method: "PATCH" },
+          );
+          const s = r.solicitud;
+
+          $("solicitudId").value = s.id;
+          $("nombre").value = s.cliente;
+          $("telefono").value = s.telefono;
+          $("correo").value = s.correo;
+          if (estadoActual.vehiculos.some((v) => v.id === s.vehiculoId)) {
+            $("vehiculoId").value = s.vehiculoId;
+          }
+          actualizarResumenVehiculo();
+          limpiarErrores();
+          ocultarEstado($("formStatus"));
+
+          await Promise.all([cargarSolicitudes(), cargarResumen()]);
+          $("registrar-venta").scrollIntoView({ behavior: "smooth" });
+          $("metodoPago").focus({ preventScroll: true });
+          mostrarEstado(
+            $("formStatus"),
+            "success",
+            `Solicitud ${s.id} asignada. Completa el método de pago para cerrar la venta.`,
+          );
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Asignar:", error);
+          mostrarEstado($("globalStatus"), "error", error.message);
+          boton.disabled = false;
+          boton.removeAttribute("aria-busy");
+        }
+      }
+
+      /* =======================================================
+         7. ERRORES POR CAMPO
+         ======================================================= */
+      const CAMPOS = [
+        "vehiculoId",
+        "nombre",
+        "telefono",
+        "correo",
+        "metodoPago",
+      ];
+
+      function limpiarErrores() {
+        CAMPOS.forEach((campo) => {
+          $(campo).classList.remove("form__input--invalid");
+          $(campo).removeAttribute("aria-invalid");
+          $(`${campo}Error`).textContent = "";
+        });
+      }
+
+      function marcarErrores(errores = {}) {
+        let primero = null;
+        CAMPOS.forEach((campo) => {
+          if (errores[campo]) {
+            $(campo).classList.add("form__input--invalid");
+            $(campo).setAttribute("aria-invalid", "true");
+            $(`${campo}Error`).textContent = errores[campo];
+            primero = primero || $(campo);
+          }
+        });
+        if (primero) primero.focus();
+      }
+
+      /* =======================================================
+         8. REGISTRAR VENTA
+         ======================================================= */
+      async function registrarVenta(evento) {
+        evento.preventDefault();
+        const boton = $("submitBtn");
+        const contenido = boton.innerHTML;
+
+        limpiarErrores();
+        boton.disabled = true;
+        boton.setAttribute("aria-busy", "true");
+        boton.textContent = "Registrando venta…";
+        mostrarEstado(
+          $("formStatus"),
+          "loading",
+          "Verificando datos y disponibilidad del vehículo…",
+        );
+
+        const datos = {
+          vehiculoId: $("vehiculoId").value,
+          solicitudId: $("solicitudId").value || null,
+          cliente: {
+            nombre: $("nombre").value,
+            telefono: $("telefono").value,
+            correo: $("correo").value,
+            metodoPago: $("metodoPago").value,
+          },
+        };
+
+        try {
+          const r = await API.peticion("/ventas/nueva", {
+            method: "POST",
+            datos,
+          });
+          console.info("[CAREXP] 201 Venta registrada:", r.venta);
+
+          // Éxito: modal de confirmación + formulario limpio
+          $("modalFolio").textContent = r.venta.folio;
+          $("modalVehiculo").textContent = r.venta.vehiculo;
+          $("modalCliente").textContent = r.venta.cliente;
+          $("modalPago").textContent = r.venta.metodoPago;
+          $("modalTotal").textContent = moneda(r.venta.total) + " MXN";
+
+          $("ventaForm").reset();
+          $("solicitudId").value = "";
+          ocultarEstado($("formStatus"));
+          $("confirmModal").showModal();
+
+          await Promise.all([
+            cargarVehiculos(),
+            cargarSolicitudes(),
+            cargarResumen(),
+          ]);
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error(`[CAREXP] ${error.status || "Error"}:`, error.message);
+
+          if (error.status === 400) {
+            // Datos incompletos: el vendedor corrige y reintenta
+            mostrarEstado($("formStatus"), "error", error.message);
+            marcarErrores(error.detalle.errores);
+          } else if (error.status === 409) {
+            // Vehículo ya vendido: se cancela el registro y se refresca el catálogo
+            mostrarEstado($("formStatus"), "error", error.message);
+            await cargarVehiculos();
+            await cargarResumen();
+          } else if (error.status === 403) {
+            mostrarEstado($("formStatus"), "error", error.message);
+          } else {
+            mostrarEstado(
+              $("formStatus"),
+              "error",
+              error.message ||
+                "No se pudo registrar la venta. Intenta de nuevo.",
+            );
+          }
+        } finally {
+          boton.disabled = false;
+          boton.removeAttribute("aria-busy");
+          boton.innerHTML = contenido;
+        }
+      }
+
+      /* =======================================================
+         9. USUARIOS (solo admin)
+         ======================================================= */
+      async function cargarUsuarios() {
+        const cuerpo = $("usuariosBody");
+        try {
+          const r = await API.peticion("/admin/usuarios");
+          cuerpo.replaceChildren();
+          r.usuarios.forEach((u) => {
+            const fila = crear("tr", "data-table__row");
+            const celdaRol = crear("td", "data-table__cell");
+            celdaRol.append(crear("span", "badge badge--role", u.rol));
+            fila.append(
+              crear(
+                "td",
+                "data-table__cell data-table__cell--strong",
+                u.nombre,
+              ),
+              crear("td", "data-table__cell data-table__cell--mono", u.correo),
+              celdaRol,
+            );
+            cuerpo.append(fila);
+          });
+        } catch (error) {
+          if (sesionExpirada(error)) return;
+          console.error("[CAREXP] Usuarios:", error);
+          mostrarEstado($("globalStatus"), "error", error.message);
+        }
+      }
+
+      /* =======================================================
+         10. CERRAR SESIÓN
+         ======================================================= */
+      async function cerrarSesion() {
+        const boton = $("logoutBtn");
+        boton.disabled = true;
+        await Auth.cerrar();
+        boton.disabled = false;
+      }
+
+      /* =======================================================
+         11. NAVEGACIÓN LATERAL
+         ======================================================= */
+      function activarNavegacion() {
+        const enlaces = [
+          ...document.querySelectorAll('.sidebar__list a[href^="#"]'),
+        ];
+        const marcar = (id) =>
+          enlaces.forEach((a) => {
+            const activo = a.getAttribute("href") === `#${id}`;
+            a.classList.toggle("sidebar__link--active", activo);
+            if (activo) a.setAttribute("aria-current", "location");
+            else a.removeAttribute("aria-current");
+          });
+
+        const observador = new IntersectionObserver(
+          (entradas) =>
+            entradas.forEach((e) => e.isIntersecting && marcar(e.target.id)),
+          { rootMargin: "-30% 0px -60% 0px" },
+        );
+        enlaces.forEach((a) =>
+          observador.observe($(a.getAttribute("href").slice(1))),
+        );
+      }
+
+      /* =======================================================
+         12. INICIO
+         ======================================================= */
+      function mostrar403(usuario) {
+        document.querySelector(".dashboard").hidden = true;
+        $("sinPermiso").hidden = false;
+        $("sinPermisoTexto").textContent =
+          `Tu rol (${usuario.rol}) no tiene acceso al panel de operación. ` +
+          "Iniciá sesión con una cuenta de vendedor o administrador.";
+      }
+
+      async function iniciarPanel() {
+        const proteccion = await Auth.proteger();
+
+        if (!proteccion.ok) {
+          if (proteccion.motivo === "permiso" && proteccion.usuario) {
+            mostrar403(proteccion.usuario);
+          }
+          return;
+        }
+
+        pintarSesion(proteccion.usuario);
+
+        $("todayLabel").textContent = new Date().toLocaleDateString("es-MX", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+
+        $("ventaForm").addEventListener("submit", registrarVenta);
+        $("vehiculoId").addEventListener("change", actualizarResumenVehiculo);
+        $("logoutBtn").addEventListener("click", cerrarSesion);
+        $("modalCloseBtn").addEventListener("click", () =>
+          $("confirmModal").close(),
+        );
+        $("solicitudesBody").addEventListener("click", (e) => {
+          const boton = e.target.closest("button[data-solicitud-id]");
+          if (boton) atenderSolicitud(boton);
+        });
+
+        $("altaVehiculoBtn").addEventListener("click", abrirAlta);
+        $("altaCancelar").addEventListener("click", () =>
+          $("altaModal").close(),
+        );
+        $("altaForm").addEventListener("submit", registrarAlta);
+
+        activarNavegacion();
+
+        await Promise.all([
+          cargarVehiculos(),
+          cargarSolicitudes(),
+          cargarAlmacen(),
+          cargarResumen(),
+        ]);
+
+        if (proteccion.usuario.rol === API.ROL.ADMIN) cargarUsuarios();
+      }
+
+      iniciarPanel();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Crea tu cuenta de cliente en CAREXP para contactar asesores, financiar o asegurar tu auto."
+    />
+    <title>CAREXP - Crear cuenta</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="auth-page">
+    <main class="auth">
+      <a class="auth__brand" href="index.html" aria-label="CAREXP, volver al inicio">
+        <i class="fa-solid fa-car-side" aria-hidden="true"></i>
+        <span>CAREXP</span>
+      </a>
+
+      <section class="auth__card" aria-labelledby="registroTitulo">
+        <header class="auth__header">
+          <h1 class="auth__title" id="registroTitulo">Crear cuenta</h1>
+          <p class="auth__subtitle">
+            Regístrate como cliente para contactar asesores, financiar o
+            asegurar tu auto.
+          </p>
+        </header>
+
+        <form class="form auth__form" id="registroForm" novalidate>
+          <div class="form__field">
+            <label class="form__label" for="nombre">Nombre completo</label>
+            <input
+              class="form__input"
+              type="text"
+              id="nombre"
+              name="nombre"
+              placeholder="Ana Ruiz"
+              autocomplete="name"
+              maxlength="120"
+              aria-describedby="nombreError"
+              autofocus
+            />
+            <span class="form__error" id="nombreError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="correo">Correo electrónico</label>
+            <input
+              class="form__input"
+              type="email"
+              id="correo"
+              name="correo"
+              placeholder="usuario@carexp.mx"
+              autocomplete="email"
+              maxlength="150"
+              aria-describedby="correoError"
+            />
+            <span class="form__error" id="correoError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="password">Contraseña</label>
+            <input
+              class="form__input"
+              type="password"
+              id="password"
+              name="password"
+              placeholder="••••••••"
+              autocomplete="new-password"
+              aria-describedby="passwordError"
+            />
+            <span class="form__error" id="passwordError"></span>
+          </div>
+
+          <div class="form__field">
+            <label class="form__label" for="confirmar">Confirmar contraseña</label>
+            <input
+              class="form__input"
+              type="password"
+              id="confirmar"
+              name="confirmar"
+              placeholder="••••••••"
+              autocomplete="new-password"
+              aria-describedby="confirmarError"
+            />
+            <span class="form__error" id="confirmarError"></span>
+          </div>
+
+          <div
+            class="feedback"
+            id="authStatus"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <button
+            type="submit"
+            class="cta-btn auth__submit"
+            id="submitBtn"
+            aria-label="Crear cuenta en CAREXP"
+          >
+            Crear cuenta
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <div class="auth__links">
+          <a class="link-btn" href="login.html">Ya tengo cuenta</a>
+          <span class="auth__links-sep" aria-hidden="true">·</span>
+          <a class="link-btn" href="index.html">Continuar como visitante</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+    <script>
+      "use strict";
+
+      const { $, mostrarEstado, ocultarEstado, conEstado } = UI;
+
+      const CAMPOS = ["nombre", "correo", "password", "confirmar"];
+      const NOMBRE_MIN = 3;
+      const NOMBRE_MAX = 120;
+      const CORREO_MAX = 150;
+      const PASSWORD_MIN = 8;
+      const PASSWORD_MAX_BYTES = 72;
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function marcarInvalido(campo, mensaje) {
+        const entrada = $(campo);
+        if (!entrada) return;
+        entrada.classList.add("form__input--invalid");
+        entrada.setAttribute("aria-invalid", "true");
+        $(`${campo}Error`).textContent = mensaje || "";
+      }
+
+      function limpiarErrores() {
+        CAMPOS.forEach((campo) => {
+          const entrada = $(campo);
+          entrada.classList.remove("form__input--invalid");
+          entrada.removeAttribute("aria-invalid");
+          $(`${campo}Error`).textContent = "";
+        });
+        ocultarEstado($("authStatus"));
+      }
+
+      /* ---------- Destino posterior al alta ---------- */
+      const parametros = new URLSearchParams(window.location.search);
+      const redirect = Auth.destinoSeguro(parametros.get("redirect"), "");
+
+      if (!Auth.hayAlmacen) {
+        mostrarEstado(
+          $("authStatus"),
+          "error",
+          "Tu navegador bloquea sessionStorage: la sesión no sobrevivirá al cambiar de página. Abrí el sitio con un servidor local (python3 -m http.server).",
+        );
+      }
+
+      /* ---------- Ya hay sesión: no tiene sentido mostrar el formulario ---------- */
+      const sesionActiva = Auth.sesion();
+      if (sesionActiva) {
+        window.location.replace(
+          redirect || Auth.destinoPorRol(sesionActiva.usuario.rol),
+        );
+      }
+
+      /* ---------- Validación (mismas reglas que la API) ---------- */
+      function validar() {
+        const nombre = $("nombre").value.trim();
+        const correo = $("correo").value.trim();
+        const password = $("password").value;
+        const confirmar = $("confirmar").value;
+        const errores = {};
+
+        if (nombre.length < NOMBRE_MIN || nombre.length > NOMBRE_MAX) {
+          errores.nombre = `Escribe tu nombre (entre ${NOMBRE_MIN} y ${NOMBRE_MAX} caracteres).`;
+        }
+
+        if (!correo) {
+          errores.correo = "Ingresá tu correo.";
+        } else if (!EMAIL_RE.test(correo) || correo.length > CORREO_MAX) {
+          errores.correo = "El correo electrónico no es válido.";
+        }
+
+        if (password.length < PASSWORD_MIN) {
+          errores.password = `La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`;
+        } else if (
+          new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES
+        ) {
+          errores.password = `La contraseña no puede superar los ${PASSWORD_MAX_BYTES} bytes.`;
+        }
+
+        if (!confirmar) {
+          errores.confirmar = "Repetí tu contraseña.";
+        } else if (confirmar !== password) {
+          errores.confirmar = "Las contraseñas no coinciden.";
+        }
+
+        return { nombre, correo, password, errores };
+      }
+
+      /* ---------- Enviar ---------- */
+      $("registroForm").addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        limpiarErrores();
+
+        const { nombre, correo, password, errores } = validar();
+        const invalidos = Object.keys(errores);
+
+        if (invalidos.length > 0) {
+          invalidos.forEach((campo) => marcarInvalido(campo, errores[campo]));
+          mostrarEstado(
+            $("authStatus"),
+            "error",
+            "Revisá los datos marcados para continuar.",
+          );
+          $(invalidos[0]).focus();
+          return;
+        }
+
+        conEstado(
+          $("submitBtn"),
+          "Creando cuenta…",
+          async () => {
+            try {
+              const usuario = await Auth.registrar(nombre, correo, password);
+              console.info("[CAREXP] Cuenta creada:", usuario);
+              mostrarEstado(
+                $("authStatus"),
+                "success",
+                `Bienvenido, ${usuario.nombre}. Redirigiendo…`,
+              );
+              window.location.replace(redirect || UI.RUTAS.inicio);
+            } catch (error) {
+              // La API devuelve { errores: { campo: mensaje } } en 400/409.
+              const porCampo = error.detalle?.errores;
+              if (porCampo && typeof porCampo === "object") {
+                Object.entries(porCampo).forEach(([campo, mensaje]) =>
+                  marcarInvalido(campo, mensaje),
+                );
+                const primero = Object.keys(porCampo)[0];
+                if (primero && $(primero)) $(primero).focus();
+              }
+              throw error;
+            }
+          },
+          $("authStatus"),
+        );
+      });
+    </script>
+  </body>
+</html>
